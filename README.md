@@ -34,13 +34,19 @@ Voraussetzung: ein Linux-Rechner mit **Docker Engine** und dem Plugin **docker c
    nano .env
    ```
    Mindestens `REA_SECRET_KEY` (z. B. mit `openssl rand -hex 32` erzeugen), `REA_DB_PASSWORD`, `REA_ADMIN_PASSWORD` und die E-Mail-Zugangsdaten eintragen.
-3. Starten:
+3. Datenordner anlegen (manche Docker-Installationen, z. B. auf einer Synology, legen sie nicht selbst an):
+   ```sh
+   mkdir -p daten/postgres daten/dokumente daten/sicherung daten/caddy
+   ```
+4. Starten:
    ```sh
    docker compose up -d --build
    ```
    Das erste Bauen dauert einige Minuten.
-4. REA ist danach unter `http://192.168.2.70:8100` erreichbar. Anmelden mit `REA_ADMIN_USER` und `REA_ADMIN_PASSWORD`.
-5. Unter **Einstellungen → Firmendaten** Firma, Steuernummer bzw. USt-IdNr., Bankverbindung und Logo eintragen.
+5. REA ist danach unter `http://192.168.2.70:8100` erreichbar. Anmelden mit `REA_ADMIN_USER` und `REA_ADMIN_PASSWORD`.
+6. Unter **Einstellungen → Firmendaten** Firma, Steuernummer bzw. USt-IdNr., Bankverbindung und Logo eintragen.
+
+Auf einer Synology brauchen Docker-Befehle Administratorrechte: `sudo /usr/local/bin/docker compose …` statt `docker compose …`.
 
 Die Container starten nach einem Neustart des Rechners automatisch mit. Status und Protokolle: `docker compose ps` und `docker compose logs -f app`.
 

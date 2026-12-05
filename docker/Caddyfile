@@ -1,6 +1,8 @@
 # HTTPS für REA im lokalen Netz. Caddy stellt das Zertifikat selbst aus (eigene lokale Zertifizierungsstelle).
 {
 	auto_https disable_redirects
+	# Browser senden bei IP-Adressen keinen Servernamen mit, daher Zertifikat für REA_HOST als Standard
+	default_sni {$REA_HOST}
 }
 
 https://{$REA_HOST}:8443 {
