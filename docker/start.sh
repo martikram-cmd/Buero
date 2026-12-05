@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-# Bind-Mounts der Synology gehören oft einem anderen Benutzer: Datenordner dem App-Benutzer übergeben
+# Bind-Mounts gehören oft einem anderen Benutzer des Hosts: Datenordner dem App-Benutzer übergeben
 mkdir -p "${REA_MEDIA_ROOT:-/app/data/media}"
 chown -R rea:rea "${REA_MEDIA_ROOT:-/app/data/media}"
 python manage.py migrate --noinput

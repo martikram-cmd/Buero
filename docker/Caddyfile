@@ -1,0 +1,11 @@
+# HTTPS für REA im lokalen Netz. Caddy stellt das Zertifikat selbst aus (eigene lokale Zertifizierungsstelle).
+{
+	auto_https disable_redirects
+}
+
+https://{$REA_HOST}:8443 {
+	tls internal
+	reverse_proxy app:8000 {
+		header_up X-Forwarded-Proto https
+	}
+}

@@ -1,6 +1,6 @@
 # REA – Rechnungen für das eigene Büro
 
-REA ist eine selbst gehostete Rechnungs-App für eine Firma. Sie läuft als Docker-Projekt, zum Beispiel auf einer Synology.
+REA ist eine selbst gehostete Rechnungs-App für eine Firma. Sie läuft als Docker-Projekt im eigenen Netz, vorgesehen auf dem Rechner 192.168.2.70.
 
 ## Funktionen
 
@@ -18,25 +18,46 @@ REA ist eine selbst gehostete Rechnungs-App für eine Firma. Sie läuft als Dock
 
 Abgeschlossene Rechnungen sind schreibgeschützt. Korrekturen laufen über eine Stornorechnung. Rechnungsnummern werden lückenlos vergeben.
 
-## Installation auf der Synology
+## Installation auf dem Docker-Host (192.168.2.70)
 
-Voraussetzung: DSM 7.2 oder neuer mit dem Paket **Container Manager**.
+Voraussetzung: ein Linux-Rechner mit **Docker Engine** und dem Plugin **docker compose** (Version 2). Prüfen mit `docker compose version`. Der Rechner braucht beim ersten Bauen Internetzugang.
 
-1. Ordner `docker/rea` in File Station anlegen und den Inhalt dieses Repositorys hineinkopieren (oder per SSH `git clone`).
-2. `.env.example` nach `.env` kopieren und die Werte anpassen. Mindestens `REA_SECRET_KEY`, `REA_DB_PASSWORD`, `REA_ADMIN_PASSWORD` und die E-Mail-Zugangsdaten.
-3. Container Manager → **Projekt** → **Erstellen**: Pfad `docker/rea` wählen, die vorhandene `docker-compose.yml` verwenden, fertigstellen. Das erste Bauen dauert einige Minuten.
-4. REA ist danach unter `http://192.168.2.68:8100` erreichbar. Anmelden mit `REA_ADMIN_USER` und `REA_ADMIN_PASSWORD`.
+1. Code holen:
+   ```sh
+   sudo mkdir -p /opt/rea && sudo chown $USER /opt/rea
+   git clone https://github.com/martikram-cmd/Buero.git /opt/rea
+   cd /opt/rea
+   ```
+2. Einstellungen anlegen:
+   ```sh
+   cp .env.example .env
+   nano .env
+   ```
+   Mindestens `REA_SECRET_KEY` (z. B. mit `openssl rand -hex 32` erzeugen), `REA_DB_PASSWORD`, `REA_ADMIN_PASSWORD` und die E-Mail-Zugangsdaten eintragen.
+3. Starten:
+   ```sh
+   docker compose up -d --build
+   ```
+   Das erste Bauen dauert einige Minuten.
+4. REA ist danach unter `http://192.168.2.70:8100` erreichbar. Anmelden mit `REA_ADMIN_USER` und `REA_ADMIN_PASSWORD`.
 5. Unter **Einstellungen → Firmendaten** Firma, Steuernummer bzw. USt-IdNr., Bankverbindung und Logo eintragen.
+
+Die Container starten nach einem Neustart des Rechners automatisch mit. Status und Protokolle: `docker compose ps` und `docker compose logs -f app`.
+
+Falls eine Firewall aktiv ist, die Ports freigeben, z. B. mit `sudo ufw allow 8100/tcp` und für HTTPS `sudo ufw allow 8443/tcp`.
 
 ### HTTPS einrichten (empfohlen)
 
-Systemsteuerung → Anmeldeportal → Erweitert → **Reverse Proxy** → Erstellen:
+REA bringt einen eigenen HTTPS-Dienst (Caddy) mit, der ein Zertifikat für das lokale Netz selbst ausstellt.
 
-- Quelle: HTTPS, Hostname `192.168.2.68` (oder ein eigener Name), Port `8443`
-- Ziel: HTTP, `localhost`, Port `8100`
-- Unter „Benutzerdefinierte Kopfzeile“ einen Eintrag anlegen: Name `X-Forwarded-Proto`, Wert `$scheme`
+1. In `.env` setzen: `REA_HOST=192.168.2.70`, `REA_CSRF_TRUSTED_ORIGINS=https://192.168.2.70:8443` und `REA_SECURE_COOKIES=true`.
+2. Mit HTTPS starten:
+   ```sh
+   docker compose --profile https up -d --build
+   ```
+3. REA unter `https://192.168.2.70:8443` öffnen. Der Browser warnt beim ersten Aufruf, weil das Zertifikat nicht von einer öffentlichen Stelle stammt. Wer die Warnung loswerden will, installiert das Stammzertifikat aus `daten/caddy/caddy/pki/authorities/local/root.crt` auf den eigenen Rechnern als vertrauenswürdig.
 
-Danach in `.env` `REA_CSRF_TRUSTED_ORIGINS=https://192.168.2.68:8443` und `REA_SECURE_COOKIES=true` setzen und das Projekt neu starten.
+Mit HTTPS gilt für alle weiteren Befehle: `docker compose --profile https …` statt `docker compose …`.
 
 ## Daten und Sicherung
 
@@ -47,8 +68,9 @@ Alle Daten liegen im Projektordner unter `daten/`:
 | `daten/postgres` | Datenbank |
 | `daten/dokumente` | Rechnungs-PDFs, XRechnungen, Mahnungen, Briefe, Eingangsrechnungen |
 | `daten/sicherung` | tägliche Datenbanksicherung (14 Tage) |
+| `daten/caddy` | HTTPS-Zertifikate (nur mit Profil `https`) |
 
-Für die Aufbewahrungspflicht (8 bzw. 10 Jahre) den Ordner `docker/rea/daten` mit **Hyper Backup** zusätzlich auf ein externes Ziel sichern.
+Für die Aufbewahrungspflicht (8 bzw. 10 Jahre) die Ordner `daten/sicherung` und `daten/dokumente` zusätzlich auf ein anderes Gerät sichern, z. B. täglich per `rsync` auf ein NAS oder eine externe Festplatte.
 
 Wiederherstellen einer Sicherung:
 
@@ -59,19 +81,21 @@ docker compose exec -T db pg_restore -U rea -d rea --clean < daten/sicherung/rea
 ## Update
 
 ```sh
-cd /volume1/docker/rea
+cd /opt/rea
 git pull
 docker compose up -d --build
 ```
 
-Oder im Container Manager: Projekt → Aktion → **Erstellen** (baut neu und startet).
+## Umzug von einer bestehenden Installation
+
+Läuft REA schon auf einem anderen Rechner, dort `docker compose down` ausführen und den kompletten Ordner `daten/` sowie die Datei `.env` in den Projektordner auf 192.168.2.70 kopieren. In `.env` die Adresse auf `192.168.2.70` ändern, dann `docker compose up -d --build`.
 
 ## REST-API
 
 Unter Einstellungen einen API-Schlüssel erstellen. Aufruf mit der Kopfzeile `Authorization: Token <Schlüssel>`.
 
 ```sh
-curl -H "Authorization: Token <Schlüssel>" http://192.168.2.68:8100/api/rechnungen/?status=offen
+curl -H "Authorization: Token <Schlüssel>" http://192.168.2.70:8100/api/rechnungen/?status=offen
 ```
 
 | Endpunkt | Zweck |

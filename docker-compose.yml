@@ -1,4 +1,5 @@
-# REA auf der Synology: Container Manager → Projekt → Erstellen → diesen Ordner wählen
+# REA auf dem Docker-Host 192.168.2.70: in diesem Ordner `docker compose up -d --build` ausführen.
+# Mit HTTPS (Caddy): `docker compose --profile https up -d --build`
 services:
   db:
     image: postgres:16-alpine
@@ -46,3 +47,18 @@ services:
         pg_dump -h db -U rea -d rea -Fc -f /sicherung/rea-$$(date +%Y-%m-%d).dump &&
         find /sicherung -name "rea-*.dump" -mtime +14 -delete;
         sleep 86400; done'
+
+  # Optional: HTTPS mit eigenem, lokal ausgestelltem Zertifikat (Profil "https")
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: ["https"]
+    depends_on:
+      - app
+    environment:
+      REA_HOST: ${REA_HOST:-192.168.2.70}
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./daten/caddy:/data
