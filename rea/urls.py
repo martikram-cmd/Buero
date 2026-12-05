@@ -3,7 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-admin.site.site_header = "REA Verwaltung"
+admin.site.site_header = "Büro Firma Verwaltung"
 
 urlpatterns = [
     path("login/", auth_views.LoginView.as_view(), name="login"),

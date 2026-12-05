@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block titel %}REA{% endblock %} · REA</title>
+<title>{% block titel %}Büro Firma{% endblock %} · Büro Firma</title>
 <link rel="stylesheet" href="{% static 'buero/app.css' %}">
 </head>
 <body>
 <div class="layout">
   <nav class="seite">
     {% with p=request.path %}
-    <div class="marke">REA</div>
+    <div class="marke">Büro Firma</div>
     <a href="{% url 'start' %}" class="{% if p == '/' %}aktiv{% endif %}">Übersicht</a>
     <a href="{% url 'rechnungen' %}" class="{% if '/rechnungen' in p %}aktiv{% endif %}">Rechnungen</a>
     <a href="{% url 'kunden' %}" class="{% if '/kunden' in p %}aktiv{% endif %}">Kunden</a>

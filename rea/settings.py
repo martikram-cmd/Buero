@@ -125,7 +125,7 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "REA API",
+    "TITLE": "Büro Firma API",
     "DESCRIPTION": "Kunden, Artikel, Rechnungen und Eingangsrechnungen",
     "VERSION": "1.0.0",
 }

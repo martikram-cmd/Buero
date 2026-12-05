@@ -1,8 +1,8 @@
 {% load static %}<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anmelden · REA</title><link rel="stylesheet" href="{% static 'buero/app.css' %}"></head>
+<title>Anmelden · Büro Firma</title><link rel="stylesheet" href="{% static 'buero/app.css' %}"></head>
 <body><div class="login">
-<h1 style="color:var(--accent)">REA</h1>
+<h1 style="color:var(--accent)">Büro Firma</h1>
 <div class="karte">
 <form method="post" style="display:flex;flex-direction:column;gap:12px">{% csrf_token %}
   {% if form.errors %}<div class="meldung error">Benutzername oder Passwort ist falsch.</div>{% endif %}
