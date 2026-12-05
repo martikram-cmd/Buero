@@ -20,7 +20,7 @@
 {% if girocode %}
 <div class="zahlung">
   <img src="{{ girocode }}" alt="GiroCode">
-  <div class="klein">Mit der Banking-App scannen und bezahlen.<br>IBAN: {{ firma.iban|iban }}<br>Betrag: {{ m.gesamt|euro }}<br>Verwendungszweck: {{ r.nummer }} {{ m.nummer }}</div>
+  <div class="klein">Mit der Banking-App scannen und bezahlen.<br><span class="nowrap">IBAN: {{ firma.iban|iban }}</span><br>Betrag: {{ m.gesamt|euro }}<br>Verwendungszweck: {{ r.nummer }} {{ m.nummer }}</div>
 </div>
 {% endif %}
 {% endblock %}

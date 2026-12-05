@@ -22,6 +22,7 @@
   .infoblock table { width: 100%; border-collapse: collapse; }
   .infoblock td { padding: 0.4mm 0; }
   .infoblock td:last-child { text-align: right; }
+  .infoblock td:first-child::after { content: ":"; }
   .inhalt { margin-top: 60mm; }
   h1 { font-size: 14pt; margin: 0 0 5mm; }
   table.pos { width: 100%; border-collapse: collapse; margin: 4mm 0; }
@@ -35,19 +36,21 @@
   table.summen tr.gesamt td { font-weight: bold; border-top: 1pt solid #222; font-size: 10.5pt; }
   .text { white-space: pre-line; margin: 4mm 0; }
   .zahlung { display: flex; gap: 8mm; align-items: center; margin-top: 6mm; page-break-inside: avoid; }
-  .zahlung img { width: 28mm; height: 28mm; }
+  .zahlung img { width: 28mm; height: 28mm; margin-right: 6mm; }
   .klein { font-size: 7.5pt; color: #555; }
   .entwurf { position: fixed; top: 110mm; left: 10mm; font-size: 70pt; color: rgba(200, 0, 0, 0.12); transform: rotate(-30deg); }
   #fuss { position: running(fuss); font-size: 7pt; color: #666; display: flex; gap: 6mm; width: 165mm; border-top: 0.5pt solid #ccc; padding-top: 1.5mm; }
   #fuss div { flex: 1; }
+  #fuss div.bank { flex: 1.6; }
+  .nowrap { white-space: nowrap; }
 </style>
 </head>
 <body>
 <div id="fuss">
   <div>{{ firma.name }}<br>{{ firma.strasse }}<br>{{ firma.plz }} {{ firma.ort }}{% if firma.inhaber %}<br>{{ firma.inhaber }}{% endif %}</div>
-  <div>Tel. {{ firma.telefon }}<br>{{ firma.email }}{% if firma.webseite %}<br>{{ firma.webseite }}{% endif %}</div>
-  <div>{% if firma.ust_id %}USt-IdNr. {{ firma.ust_id }}<br>{% endif %}{% if firma.steuernummer %}St.-Nr. {{ firma.steuernummer }}<br>{% endif %}{% if firma.handelsregister %}{{ firma.handelsregister }}{% endif %}</div>
-  <div>{% if firma.bank_name %}{{ firma.bank_name }}<br>{% endif %}{% if firma.iban %}IBAN {{ firma.iban|iban }}<br>{% endif %}{% if firma.bic %}BIC {{ firma.bic }}{% endif %}</div>
+  <div>Tel.: {{ firma.telefon }}<br>{{ firma.email }}{% if firma.webseite %}<br>{{ firma.webseite }}{% endif %}</div>
+  <div>{% if firma.ust_id %}USt-IdNr.: {{ firma.ust_id }}<br>{% endif %}{% if firma.steuernummer %}St.-Nr.: {{ firma.steuernummer }}<br>{% endif %}{% if firma.handelsregister %}{{ firma.handelsregister }}{% endif %}</div>
+  <div class="bank">{% if firma.bank_name %}{{ firma.bank_name }}<br>{% endif %}{% if firma.iban %}<span class="nowrap">IBAN: {{ firma.iban|iban }}</span><br>{% endif %}{% if firma.bic %}BIC: {{ firma.bic }}{% endif %}</div>
   {% if firma.fusszeile %}<div>{{ firma.fusszeile|linebreaksbr }}</div>{% endif %}
 </div>
 {% if entwurf %}<div class="entwurf">ENTWURF</div>{% endif %}
